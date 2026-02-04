@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫時計 (Cat Clock)</title>
+    <style>
+        body {
+            background-color: darkslategrey;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        #digital-clock {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .cat-container {
+            width: 400px;
+            height: 300px;
+            background-color: rgb(60, 103, 103);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer; /* クリックできることを示す */
+            position: relative;
+        }
+
+        #cat-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0; 
+            transition: opacity 1s ease-in-out;
+        }
+
+        #cat-image.show {
+            opacity: 1;
+        }
+
+        .instruction {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐱 ねこ時計</h1>
+    <div id="digital-clock">00:00:00</div>
+
+    <div class="cat-container" onclick="resetAndFetchCat()">
+        <img id="cat-image" src="" alt="ねこ画像読み込み中...">
+    </div>
+
+    <p class="instruction">5秒ごとに猫が入れ替わります。画像クリックでも更新されます。</p>
+
+    <script>
+        const clockDiv = document.getElementById('digital-clock');
+
+        function updateClock() {
+            const now = new Date();
+            clockDiv.innerText = now.toLocaleTimeString('ja-JP', { hour12: false });
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+
+
+        const catImg = document.getElementById('cat-image');
+        const API_URL = "https://api.thecatapi.com/v1/images/search";
+        let timerId;
+
+        async function getCatImage() {
+            catImg.classList.remove('show');
+
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                const newUrl = data[0].url;
+                catImg.onload = () => {
+                    catImg.classList.add('show');
+                };
+                
+                catImg.src = newUrl;
+
+            } catch (error) {
+                console.error("猫の召喚に失敗しました:", error);
+            }
+        }
+
+        function startCatInterval() {
+            getCatImage();
+            
+            timerId = setInterval(getCatImage, 5000);
+        }
+
+        function resetAndFetchCat() {
+            if (timerId) clearInterval(timerId);
+            startCatInterval();
+        }
+
+        startCatInterval();
+
+    </script>
+</body>
+</html>
